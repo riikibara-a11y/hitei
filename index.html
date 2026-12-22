@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hitei</title>
+<meta name="description" content="Tarayıcıda dört kişiye kadar oynanan korku oyunu. Asansör kabinde kaç kişi olduğunu söyler, siz de sayın.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120807'/%3E%3Cpath d='M10 7v18M22 7v18M10 16h12' stroke='%23ff4a2a' stroke-width='4'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/index-DAO6Ohtq.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C7wo_fKk.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+  <i id="dot"></i>
+  <p id="prompt"><kbd>E</kbd><span></span><i><b></b></i></p>
+  <ul id="tasks" aria-label="Arıza listesi"></ul>
+  <i id="stam" aria-label="Nefes"><b></b></i>
+  <div id="gear"><span id="mic"></span><span id="carry"></span><i id="lives" aria-label="Kalan hak"></i><i id="batt" aria-label="Fener pili"><b></b></i></div>
+</div>
+<p id="sub" aria-live="polite"></p>
+<div id="black"></div>
+<main id="menu">
+  <section id="bells">
+    <i></i><i></i><i></i><i></i>
+    <h1>Hitei</h1>
+    <p class="apt"><span>Kabinde</span><span id="led">1 KİŞİ</span></p>
+    <button class="bell" id="play" disabled><b></b><span><em>Yükleniyor</em></span></button>
+    <button class="bell" data-go="room" disabled><b></b><span><em>Arkadaşlarla oyna</em></span></button>
+    <button class="bell" data-go="person" disabled><b></b><span><em id="who">Karakter</em></span></button>
+    <button class="bell" data-go="settings"><b></b><span><em>Ayarlar</em></span></button>
+    <button class="bell" data-go="help"><b></b><span><em>Nasıl oynanır</em></span></button>
+  </section>
+  <aside id="note"><strong>Yönetimden</strong><span id="lead">Asansörümüz dört kişiliktir. Kabinde kaç kişi olduğunu söyler. Siz de sayın, tutmuyorsa inmeyin.</span></aside>
+  <p id="hint" hidden>Vücudun bir yerini tutup çekersen şekil değişir. Boşluktan sürükleyince karakter döner, tekerlek yakınlaştırır.</p>
+  <section class="sheet wide" id="person" hidden>
+    <header><h2>Karakter</h2><span><button class="btn" id="undo" disabled>Geri al</button><button class="btn" id="dice">Rastgele</button></span></header>
+    <div class="tabs" role="tablist"></div><div class="subs" role="tablist"></div>
+    <div class="body"></div>
+    <footer><button class="btn main" data-go="bells">Tamam</button></footer>
+  </section>
+  <section class="sheet" id="room" hidden></section>
+  <section class="sheet" id="settings" hidden>
+    <header><h2>Ayarlar</h2></header>
+    <div class="body">
+      <div class="row"><label for="vol">Ses</label><input type="range" id="vol" min="0" max="1.4" step=".05"></div>
+      <div class="row"><label for="mouse">Fare hızı</label><input type="range" id="mouse" min=".3" max="2.5" step=".05"></div>
+      <div class="row"><label for="light">Parlaklık</label><input type="range" id="light" min=".7" max="1.9" step=".05"></div>
+      <div class="row"><label for="sway">Yürürken baş sallanması</label><input type="range" id="sway" min="0" max="1.5" step=".05"></div>
+      <div class="row"><label class="check"><input type="checkbox" id="calm">Işık titremelerini azalt</label></div>
+    </div>
+    <footer><button class="btn main" data-go="bells">Tamam</button></footer>
+  </section>
+  <section class="sheet" id="help" hidden>
+    <header><h2>Nasıl oynanır</h2></header>
+    <div class="body"><dl>
+      <dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Yürü</dd><dt><kbd>Shift</kbd></dt><dd>Koş</dd><dt><kbd>Space</kbd></dt><dd>Zıpla</dd><dt><kbd>F</kbd></dt><dd>El fenerini aç, kapat</dd><dt><kbd>E</kbd></dt><dd>Kullan. Aramak ve tamir etmek için basılı tut</dd><dt><kbd>M</kbd></dt><dd>Mikrofonu kapat, aç</dd><dt><kbd>Esc</kbd></dt><dd>Fareyi bırak</dd>
+    </dl><p class="row">7. katta listedeki arızaları gider. 4. katta çalan telefonlardan dört haneli kodu topla ve asansörün paneline sayı tuşlarıyla gir.</p><p class="row">Katta biri var. Birinizin yüzünü takar. Işık altında kıpırdayamaz, karanlıkta sana yürür. Kapıyı kapatmak onu oyalar, koşmak ve zıplamak sana çeker, üstelik nefesini tüketir.</p><p class="row">Kulaklık tak. Oyunda ani ses ve ışık titremesi var.</p><p class="row"><a href="CREDITS.txt" target="_blank" rel="noopener">Hazır modeller ve sesler</a></p></div>
+    <footer><button class="btn main" data-go="bells">Tamam</button></footer>
+  </section>
+</main>
+</body>
+</html>
