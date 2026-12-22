@@ -1,0 +1,11 @@
+Hitei
+
+Body, face shapes, clothes, eyes and teeth: MakeHuman (makehumancommunity.org), CC0 1.0.
+Hair: MakeHuman core assets and the "hair01" community asset pack, CC0 1.0, by
+  Cortu, culturalibre (two originals by swift502), Elvaerwyn, Faydaen, MargaretToigo, RehmanPolanski, sonntag78.
+Hair "long01" by o4saken, adapted by punkduck. The asset file states CC BY 4.0
+  (creativecommons.org/licenses/by/4.0). Refitted, recoloured and compressed for this game.
+  Source: www.makehumancommunity.org/node/1471
+Voices and sound effects: made with ElevenLabs (elevenlabs.io).
+Wall, floor and object textures: made with Google Flow.
+Code: three.js (MIT), Rapier (Apache 2.0), PeerJS (MIT). Typeface: PT Sans by ParaType (OFL 1.1).
