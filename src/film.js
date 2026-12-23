@@ -17,8 +17,8 @@ export const LINES = {
     [35.4, 40.5, 'Daireler birer birer boşaldı. Gözlerim de söndü. Artık kulağımla sayıyorum.'],
     [40.76, 43, 'Bu gece asansöre yine birileri bindi.']],
   ending: [
-    [0, 3.6, 'Kapıyı açıp çıktılar. Saydım, tamdı.'], [3.6, 7.6, 'Çıkışlarını deftere yazdım. İçerisi boş kalmalıydı.'],
-    [7.6, 11.2, 'Sonra asansör kendiliğinden yukarı çıktı.'], [11.2, 15.6, 'Binada biri kaldı. Yüzünü de sizden almış.']],
+    [0, 3.6, 'Kapıyı açıp çıktılar. Saydım, tamdı.'], [4.65, 8.25, 'Çıkışlarını deftere yazdım. İçerisi boş kalmalıydı.'],
+    [9.24, 12, 'Sonra asansör kendiliğinden yukarı çıktı.'], [12.88, 15.88, 'Binada biri kaldı. Yüzünü de sizden almış.']],
   copy: [[0, 1.9, 'Beni yukarıda unuttunuz.'], [3.25, 4.9, 'Bir dahaki sefere doğru sayın.']]
 };
 const FOLK = {
@@ -81,7 +81,7 @@ export function createFilm(c) {
     if (on) stop(); on = film; done = onDone; keep = { env: .035, fog: .055, exposure: renderer.toneMappingExposure }; shots = film === 'story' ? STORY : END; cast = {};
     const need = film === 'story' ? { ...FOLK, kapici: { ...KEEPER, hat: 'cap', age: .8 } } : {}; for (const n in need) { cast[n] = new Character(cleanPerson(need[n])); scene.add(cast[n].g); }
     cast.kor = new Character(cleanPerson(KEEPER)); cast.kor.as(KEEPER, { blind: true }); scene.add(cast.kor.g); if (film === 'story') other.as({ v: 2, ...FOLK.aydin }, { wrong: true }); else other.as(copy, { wrong: true });
-    clear(); me.g.visible = other.g.visible = false; bars.hidden = false; hint.textContent = skip || ''; document.body.classList.add('film'); score = play('score', film === 'story' ? { vol: .5, reverb: false } : { vol: .5, reverb: false, at: 32.4, dur: 42 }); black.style.background = ''; cut(0); black.style.transition = 'none'; black.style.opacity = 1; setTimeout(() => { black.style.transition = ''; black.style.opacity = 0; }, 80);
+    clear(); me.g.visible = other.g.visible = false; bars.hidden = false; hint.textContent = skip || ''; document.body.classList.add('film'); score = play('score', film === 'story' ? { vol: .5, reverb: false } : { vol: .5, reverb: false, at: 35, dur: 39.5 }); black.style.background = ''; cut(0); black.style.transition = 'none'; black.style.opacity = 1; setTimeout(() => { black.style.transition = ''; black.style.opacity = 0; }, 80);
   };
   const update = dt => {
     if (!on) return; t += dt; const s = shots[i], k = min(1, t / len); front.intensity = F;
