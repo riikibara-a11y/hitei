@@ -94,7 +94,7 @@ const ride = () => { state = 'ride'; aside(); frontLight.intensity = 0; w3.shaft
 // Menu scare: the light dips and there is one more person in the cabin.
 const led = () => { $('#led').textContent = `${P.size + (two || otherOn ? 1 : 0)} KİŞİ`; };
 const ghost = on => { two = on; other.g.visible = on; led(); };
-const dip = f => { if (settings.calm) { f(); return; } cabV = 0; after(.16, () => { f(); cabV = .5; }); after(.24, () => { cabV = .05; }); after(.42, () => { cabV = 1; }); };
+const dip = f => { if (settings.calm) { f(); return; } cabV = .45; after(.1, () => { f(); cabV = .8; }); after(.18, () => { cabV = .55; }); after(.28, () => { cabV = 1; }); };
 // Between floors. If it slipped in before the doors shut, the lift counts one too many, and someone pays for it.
 const leave = (boarded, res) => { result = { ...res, floor: level }; state = 'leave'; other.g.visible = false; doorGoal = 0; torchOn = false; play('door', { vol: .9 }); lift('Lütfen kapıdan uzaklaşınız.', 'v_door', { chime: false }); after(2.6, () => { shaking = 1; humS?.fade(.5); corS?.fade(0); w3.shaft.visible = true; }); if (level === 7) down7(boarded, res); else down4(boarded); };
 const down7 = (boarded, res) => {
@@ -142,7 +142,7 @@ export function tick(dt) {
     const close = ui.view === 'person', E = me.eyeY, [Z, Yc] = !close ? [-1.95, 0] : { face: [-.17, E - .03], torso: [-.75, E - .42], legs: [-.95, E * .33], feet: [-.35, .14], body: [-1.45, E * .56] }[shot()], k = 1 - Math.exp(-dt * 5); menuZ += ((close ? .75 - (.75 - Z) * (1 - zoom) : Z) - menuZ) * k; menuY += ((close ? Yc + (shot() === 'feet' ? .35 : .04) : 1.42) - menuY) * k; aimY += ((close ? Yc : 1.2) - aimY) * k;
     camera.position.set(Math.sin(time * .21) * .04, menuY + Math.sin(time * .33) * .012, menuZ); camera.lookAt(0, aimY, .75);
     turn += (Math.PI + spin - turn) * (1 - Math.exp(-dt * 10)); me.g.visible = true; me.g.position.set(0, 0, .75); friends(dt, true); me.g.rotation.y = turn; me.headless(false); me.release(); me.update(dt, {}); frontLight.intensity += ((close ? 3.4 : 1.7) * cabV - frontLight.intensity) * .5; if (!close && state === 'menu') spin *= Math.exp(-dt * 2);
-    if (state === 'menu') { haunt -= dt; if (ui.view !== 'bells') { if (two) dip(() => ghost(false)); haunt = Math.max(haunt, 6); } else if (haunt < 0) { haunt = two ? 14 + Math.random() * 10 : 4.5; const v = !two; dip(() => ghost(v)); } }
+    if (state === 'menu') { haunt -= dt; if (ui.view !== 'bells') { if (two) dip(() => ghost(false)); haunt = Math.max(haunt, 6); } else if (haunt < 0) { haunt = two ? 40 + Math.random() * 25 : 5; const v = !two; dip(() => ghost(v)); } }
     if (two) { other.g.position.set(P.size > 2 ? 0 : .42, 0, P.size > 3 ? 1.85 : 1.55); other.g.rotation.y = Math.PI + .2; other.update(dt, {}); }
   } else {
     camera.position.set(p.x + (Math.cos(look.x) * Math.sin(ph) * (.016 + run * .014)) * A, p.y - .9 + Math.min(1.8, Math.max(1.42, me.eyeY)) + dipY - (land - .5) * (.036 + run * .042) * A + sh, p.z - Math.sin(look.x) * Math.sin(ph) * (.016 + run * .014) * A);
@@ -159,8 +159,8 @@ export function tick(dt) {
   }
   torch.position.copy(camera.position).add(tmp.set(hx, hy + .05, -.46).applyQuaternion(q)); torch.target.position.copy(torch.position).addScaledVector(playing ? handF : tdir, 5); // Eyes adapt: a beam on a close wall must not burn out.
   const wall = (a, d, lo, hi) => Math.abs(d) < .001 ? 99 : ((d > 0 ? hi : lo) - a) / d, c = camera.position; let hit = Math.min(wall(c.y, fwd.y, 0, 2.8), reach ? reach(c, fwd) : 9);
-  if (other.g.visible) { const o = other.g.position, dx = o.x - c.x, dz = o.z - c.z, l = Math.hypot(dx, dz); if (l < 5 && (dx * fwd.x + dz * fwd.z) / (l || 1) > .82) hit = Math.min(hit, l * .8); } beam += (clamp((hit / 4.2) ** 1.25, .07, 1) - beam) * (1 - Math.exp(-dt * 7));
-  torch.intensity = torchOn && playing ? 60 * beam * (mine.bat > 0 ? 1 : .1) * (!settings.calm && Math.random() > .995 ? .4 : 1) : 0;
+  if (other.g.visible) { const o = other.g.position, dx = o.x - c.x, dz = o.z - c.z, l = Math.hypot(dx, dz); if (l < 5 && (dx * fwd.x + dz * fwd.z) / (l || 1) > .82) hit = Math.min(hit, l * .8); } beam += (clamp((hit / 4.2) ** 1.1, .16, 1) - beam) * (1 - Math.exp(-dt * 7));
+  torch.intensity = torchOn && playing ? 60 * beam * (mine.bat > 0 ? 1 : .1) * (!settings.calm && mine.bat < 15 && Math.random() > .97 ? .5 : 1) : 0;
   doorT += clamp(doorGoal - doorT, -dt / 2.1, dt / 2.1); w3.setDoors(doorT * doorT * (3 - 2 * doorT));
   if (shaking) w3.shaftT.offset.y += dt * .55;
   const cv2 = cabV * (shaking ? 1 - .09 * (Math.sin(time * 9) * Math.sin(time * 23) > .55) : 1); w3.cabLight.intensity = 5 * cv2; w3.cabGlow.emissiveIntensity = 1.1 * cv2;
@@ -184,7 +184,7 @@ const room = (() => { let busy = '', bad = ''; const box = $('#room'), mk = (t, 
 // It lunges, holds on, and drops you.
 function hold(dt) {
   const G = grabT, e = camera.position; G.t += dt; const k = Math.min(1, G.t / .2), z = k * k * (3 - 2 * k); look.x = G.from + G.d * z; look.y = G.y * (1 - z) - .15 * z;
-  if (!G.hit && G.t > .3) { G.hit = 1; play('scare', { vol: 1.15, reverb: false }); play('sting', { vol: .5, reverb: false }); play('slam', { vol: .7, reverb: false }); glitch = settings.calm ? .15 : .8; }
+  if (!G.hit && G.t > .3) { G.hit = 1; play('scare', { vol: 1.2, reverb: false }); play('scare', { vol: .8, reverb: false, rate: .62 }); play('slam', { vol: .9, reverb: false }); glitch = settings.calm ? .15 : .8; }
   if (G.t > 1.35 && !G.dark) { G.dark = 1; $('#black').style.transition = 'none'; $('#black').style.opacity = 1; play('slam', { vol: 1, reverb: false, rate: .8 }); after(.3, () => play('step', { vol: .5, rate: .5 })); after(1.1, () => play('mur2', { vol: .5, reverb: false, at: 1, dur: 1.2, rate: .8 })); setTimeout(() => { $('#black').style.transition = ''; }, 1500); }
   const dx = Math.sin(look.x), dz = Math.cos(look.x), lunge = Math.min(1, Math.max(0, (G.t - .24) / .1)), l = 1.35 - lunge * .93 - Math.max(0, G.t - .34) * .05, o = other.g; o.visible = true; o.position.set(e.x - dx * l, e.y - other.eyeY - .015, e.z - dz * l); o.rotation.y = look.x; other.grab = lunge; other.scream = Math.min(1, Math.max(0, (G.t - .36) / .35)); other.update(dt, { pitch: .04 }); other.bones.head.rotation.z = .16 * G.roll * lunge + (settings.calm ? 0 : Math.sin(G.t * 71) * .035 * G.hit); other.bones.head.rotation.x += Math.sin(G.t * 53) * .02 * G.hit;
 }
