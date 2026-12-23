@@ -84,3 +84,4 @@ input[type=color]{width:48px;height:32px;padding:0;border:1px solid var(--line);
 .folk{list-style:none;padding:0;margin-top:16px}.folk li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}.folk i{font-style:normal;color:var(--mid)}.pair{display:flex;gap:8px}.pair input{text-transform:uppercase}.bad{color:#ff9a7a}.row>.btn.main{width:100%}
 #tasks li.pad{color:var(--paper)}#tasks li.pad::before{border-color:transparent;background:var(--brass);width:8px;height:8px;margin:0 2px;border-radius:50%}
 .sheet a{color:var(--paper)}
+.pair input::placeholder{text-transform:none}
