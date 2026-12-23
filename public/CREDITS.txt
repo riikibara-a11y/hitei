@@ -6,6 +6,6 @@ Hair: MakeHuman core assets and the "hair01" community asset pack, CC0 1.0, by
 Hair "long01" by o4saken, adapted by punkduck. The asset file states CC BY 4.0
   (creativecommons.org/licenses/by/4.0). Refitted, recoloured and compressed for this game.
   Source: www.makehumancommunity.org/node/1471
-Voices and sound effects: made with ElevenLabs (elevenlabs.io).
+Voices, sound effects and film music: made with ElevenLabs (elevenlabs.io).
 Wall, floor and object textures: made with Google Flow.
 Code: three.js (MIT), Rapier (Apache 2.0), PeerJS (MIT). Typefaces: Archivo by Omnibus-Type, PT Sans by ParaType (both OFL 1.1).

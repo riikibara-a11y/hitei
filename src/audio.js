@@ -1,4 +1,4 @@
-const files = ['hum', 'corridor', 'door', 'steps', 'fuse', 'knock', 'ding', 'voice', 'jump1', 'jump2', 'mur1', 'mur2', 'pound', 'scare', 'ring', 'line', 'break', 'floor4', 'voice4', 'catch'];
+const files = ['hum', 'corridor', 'door', 'steps', 'fuse', 'knock', 'ding', 'voice', 'jump1', 'jump2', 'mur1', 'mur2', 'pound', 'scare', 'ring', 'line', 'break', 'floor4', 'voice4', 'catch', 'story', 'ending', 'copy', 'score'];
 let ctx, master, wet; const buf = {}; let steps = [];
 export const missingSounds = [];
 const synth = (sec, fn) => { const b = ctx.createBuffer(1, sec * ctx.sampleRate | 0, ctx.sampleRate), d = b.getChannelData(0); let lp = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; lp += (w - lp) * .04; d[i] = fn(i / ctx.sampleRate, w, lp); } return b; };
