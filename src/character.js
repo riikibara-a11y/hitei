@@ -66,14 +66,14 @@ const skinMaterial = wrong => {
  float fz=smoothstep(.62,.9,vn(u*330.)*.75+hh(floor(u*700.))*.25)*(gs(vBp,vec3(.34,7.0,1.35),.36)+gs(vBp,vec3(0.,7.05,1.6),.3)); c*=1.-uL.y*fz*vec3(.35,.5,.6);
  c=mix(c,uLips*(.75+.5*dot(c,vec3(.33))/.4),uL.w*vMk.x*.82);
  c=mix(c,uHair*.55,uK.x*vMk.y*(.25+.5*dots)*(1.-vMk.x)); c=mix(c,uHair*.5,uK.y*vMk.z*(.45+.45*dots));
- if(uWrong>0.){ float g=dot(c,vec3(.3,.55,.15)); c=mix(c,vec3(g)*vec3(.93,.97,.9),.68)*.86;
+ if(uWrong>0.){ vec3 c0=c; float g=dot(c,vec3(.3,.55,.15)); c=mix(c,vec3(g)*vec3(.93,.97,.9),.68)*.86;
   c*=1.-.72*clamp(gs(vBp,vec3(.31,7.27,1.45),.20),0.,1.); c=mix(c,c*vec3(.75,.35,.42),clamp(gs(vBp,vec3(.33,7.2,1.42),.13),0.,1.)*.6);
   float v=1.-smoothstep(.0,.06,abs(vn(vBp.xy*7.+vBp.z*3.)-.5)); c=mix(c,vec3(.12,.11,.17),v*.28*smoothstep(5.4,6.2,vBp.y));
   float col=floor(vBp.x*17.),q=hh(vec2(col,3.)),w=1.-smoothstep(.2,.46,abs(fract(vBp.x*17.)-.5)*(1.05+q)); float len=(.16+q*q*1.15)*smoothstep(.34,.12,abs(vBp.x));
   float drip=w*step(vBp.y,6.62)*smoothstep(6.6-len-.05,6.6-len+.05,vBp.y)*smoothstep(.2,.7,vBp.z);
   float smear=smoothstep(.44,.66,vn(vBp.xy*vec2(9.,6.)+4.)*.7+vn(vBp.xy*30.)*.3)*gs(vBp,vec3(.0,6.50,1.5),.42); float bl=clamp(max(drip,smear*1.25)+gs(vBp,vec3(0.,6.6,1.55),.13)*.7+vMk.x*.55,0.,1.);
   bl=max(bl,smoothstep(.62,.74,vn(vBp.xy*5.+20.))*smoothstep(3.6,2.4,vBp.y)*step(3.4,abs(vBp.x))*.9);
-  c=mix(c,mix(vec3(.10,.008,.006),vec3(.028,.004,.004),vn(vBp.xy*22.)),bl); wet=bl; }
+  c=mix(c,mix(vec3(.10,.008,.006),vec3(.028,.004,.004),vn(vBp.xy*22.)),bl); c=mix(c0,c,uWrong); wet=bl*uWrong; }
  diffuseColor.rgb=c; }`).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor-vMk.x*.16-.1*gs(vBp,vec3(0.,7.05,1.6),.35),.2,wet);'); };
   m.customProgramCacheKey = () => 'skin2'; return m;
 };
@@ -157,11 +157,13 @@ export class Character {
   // What the owner sees of themself: no head, no neck.
   // The stranger on each floor: the sewn copy, or the caretaker who cannot see.
   as(config, { wrong = false, blind = false } = {}) { this.wrong = wrong; this.blind = blind; this.skinM.userData.u.uWrong.value = wrong ? 1 : 0; this.set(cleanPerson(config)); }
+  // The disguise wearing thin under a torch: 0 is the friend's face, 1 is what is under it.
+  reveal(k) { this.skinM.userData.u.uWrong.value = k; }
   headless(v) { this.noHead = !!v; for (const n of ['eyes', 'teeth', 'brow', 'lash', 'hair', 'buzz', 'beard', 'hat']) if (this.parts[n]) this.parts[n].visible = !v; for (const o of this.props) o.visible = !(v && o.userData.high); this.parts.body.geometry.setDrawRange(0, v ? this.bare : this.full); }
   // phase counts footsteps; air is 1 off the ground, vy the vertical speed, dip how hard the last landing was; mood fades in expressions.
   update(dt, { phase = 0, speed = 0, pitch = 0, yaw = 0, air = 0, vy = 0, dip = 0, talk = 0 } = {}) {
     const b = this.bones, w = this.wrong, J = this.J, ease = r => 1 - Math.exp(-dt * r); this.t += dt; this.amp += (clamp(speed / 1.9, 0, 1.6) - this.amp) * ease(9); this.air += ((air ? 1 : 0) - this.air) * ease(air ? 16 : 13); this.dip = (this.dip || 0) + (dip - (this.dip || 0)) * ease(dip > (this.dip || 0) ? 40 : 9);
-    const fl = this.air, A = min(this.amp, 1) * (1 - fl * .75), run = clamp(this.amp - 1, 0, .6) / .6, p = phase * PI, br = sin(this.t * 1.7) * (w ? 0 : 1), up = clamp(vy / 3.2, -1, 1), D = this.dip;
+    const fl = this.air, A = min(this.amp, 1) * (1 - fl * .75), run = clamp(this.amp - 1, 0, .6) / .6, p = phase * PI, br = sin(this.t * 1.7) * (w || this.numb ? 0 : 1), up = clamp(vy / 3.2, -1, 1), D = this.dip;
     for (const [s, k, o] of [['L', 1, 0], ['R', -1, PI]]) { const q = p + o, sw = sin(q), sw2 = sin(q + .9), lead = s === 'L' ? 1 : .55;
       b['thigh' + s].rotation.set(-(sw * (.42 + run * .28) + .04 + run * .1) * A - fl * (.55 + up * .22) * lead - D * .75, 0, k * (fl * .05 - this.knock)); b['shin' + s].rotation.x = (max(0, cos(q)) ** 1.4 * (.85 + run * .7) + .07 + run * .15) * A + fl * (.95 + up * .35) * (.5 + lead * .55) + D * 1.45; b['foot' + s].rotation.z = k * this.knock; b['foot' + s].rotation.x = (sw * .22 - max(0, cos(q)) * .15) * A + fl * (.45 + up * .3) - D * .7; b['toe' + s].rotation.x = -max(0, -cos(q)) * .25 * A;
       const C = new Q(), swing = -sw * (.42 + run * .4) * A + .02 - fl * (.15 - up * .5), Fa = new Q().setFromAxisAngle(Z, k * (this.ab - run * .03 + fl * .34 + br * .006)).multiply(new Q().setFromAxisAngle(X, -swing)), Ff = Fa.clone().multiply(new Q().setFromAxisAngle(X, -(.17 + (.12 + max(0, -sw2) * .3) * A + run * .95 * min(1, this.amp) + fl * .55 + D * .2))).multiply(new Q().setFromAxisAngle(Z, -k * .05)); this.limb(s, C, Fa, Ff, Ff.clone().multiply(new Q().setFromAxisAngle(X, -.05))); this.grip(s, w ? .42 : .16 + run * .5); }

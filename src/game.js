@@ -2,7 +2,7 @@
 import { createCore, V, pick, any, clamp, RULES as BASE } from './core.js';
 import { FLATS, flatAt } from './flats.js';
 export const RULES = { ...BASE, light: 24, cool: 2.5, event: [38, 62], eventTime: 26 };
-const NOTES = ['"Otomatik sönünce kapını kilitle. Işıkta bir şey yapamıyor."', '"Asansör beş dedi. Biz dört kişiydik."', '"Sesi bana benziyordu ama ağzı kıpırdamıyordu."'];
+const NOTES = ['"Otomatik sönünce kapını kilitle. Işıkta bir şey yapamıyor."', '"Asansör beş dedi. Biz dört kişiydik."', '"Sesi bana benziyordu ama ağzı kıpırdamıyordu."', '"Yanında yürüyenin feneri yanmıyorsa yüzüne tut. Birkaç saniye bekle."'];
 export function createGame(c) {
   const { w3 } = c, W = w3.flats, by = Object.fromEntries(FLATS.map(f => [f.no, f])), all = W.search, hides = w3.hides, items = [...all, ...hides];
   const s = { floor: 7, on: false, awake: false, hunt: false, light: 0, cool: 0, lives: RULES.lives, placed: 0, held: 0, key: false, water: false, power: false, event: null, rage: 0, time: 0, hint: false, knocked: false, dead: false }; let nextEvent = 45, core;

@@ -1,4 +1,4 @@
-const files = ['hum', 'corridor', 'door', 'steps', 'fuse', 'knock', 'ding', 'voice', 'jump1', 'jump2', 'mur1', 'mur2', 'pound', 'scare', 'ring', 'line', 'break', 'floor4', 'voice4', 'catch', 'story', 'ending', 'copy', 'score'];
+const files = ['hum', 'corridor', 'door', 'steps', 'fuse', 'knock', 'ding', 'voice', 'jump1', 'jump2', 'mur1', 'mur2', 'pound', 'scare', 'ring', 'line', 'break', 'floor4', 'voice4', 'catch', 'story', 'ending', 'copy', 'score', 'title'];
 let ctx, master, wet; const buf = {}; let steps = [];
 export const missingSounds = [];
 const synth = (sec, fn) => { const b = ctx.createBuffer(1, sec * ctx.sampleRate | 0, ctx.sampleRate), d = b.getChannelData(0); let lp = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; lp += (w - lp) * .04; d[i] = fn(i / ctx.sampleRate, w, lp); } return b; };
@@ -81,7 +81,7 @@ export function announce(name, pos, { chime = true, level = 1 } = {}) {
 // d: metres to the cabin, shut: 0 open door, 1 closed door between us.
 export const muffle = (d, shut) => { if (!spk) return; const t = ctx.currentTime; spk.wall.frequency.setTargetAtTime(Math.max(420, 9000 * E(-d * .16) * (1 - shut * .9)), t, .12); spk.echo.gain.setTargetAtTime(d > 1.6 ? .055 * (1 - shut * .6) : .015, t, .3); };
 export const setVolume = v => master && master.gain.setTargetAtTime(v, ctx.currentTime, .05);
-export const resume = () => ctx.resume();
+export const resume = () => ctx.resume(), playing = () => ctx.state === 'running';
 export function play(name, { vol = 1, pos, loop = false, rate = 1, reverb = true, at = 0, dur = 0 } = {}) {
   const b = name === 'step' ? steps[Math.random() * steps.length | 0] : buf[name]; if (!b) return null;
   const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = loop; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g);
@@ -96,5 +96,13 @@ export const levelOf = stream => { const an = ctx.createAnalyser(), d = new Floa
 // Friends' voices: from their mouths, thinner through walls. Returns a mover.
 export function voiceFrom(stream) {
   const el = new Audio(); el.muted = true; el.srcObject = stream; el.play().catch(() => { }); const src = ctx.createMediaStreamSource(stream), lp = ctx.createBiquadFilter(), p = ctx.createPanner(), g = ctx.createGain(), an = ctx.createAnalyser(); an.fftSize = 256; const d = new Float32Array(256); lp.type = 'lowpass'; lp.frequency.value = 9000; p.panningModel = 'HRTF'; p.refDistance = 2; p.rolloffFactor = 1.5; g.gain.value = 1.6; src.connect(lp).connect(g).connect(p); src.connect(an); p.connect(master); p.connect(wet); let near = true;
-  return { at(v, wall) { const t = ctx.currentTime; if (near) { p.positionX.setTargetAtTime(v.x, t, .05); p.positionY.setTargetAtTime(v.y, t, .05); p.positionZ.setTargetAtTime(v.z, t, .05); } lp.frequency.setTargetAtTime(wall ? 900 : 9000, t, .1); }, get level() { an.getFloatTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); return Math.min(1, m * 5); }, stop() { try { src.disconnect(); p.disconnect(); } catch { } el.srcObject = null; } };
+  return { at(v, wall) { const t = ctx.currentTime; if (near) { p.positionX.setTargetAtTime(v.x, t, .05); p.positionY.setTargetAtTime(v.y, t, .05); p.positionZ.setTargetAtTime(v.z, t, .05); } lp.frequency.setTargetAtTime(wall ? 900 : 9000, t, .1); }, get level() { an.getFloatTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); return Math.min(1, m * 5); }, stream, stop() { this.ear?.stop(); try { src.disconnect(); p.disconnect(); } catch { } el.srcObject = null; } };
 }
+// Keeps the last few things someone said, so the copy can say them again. Only in this page's memory; `allowed` is asked all the time and a no empties it.
+export function catcher(stream, allowed) {
+  const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 1, 1), none = ctx.createGain(), list = []; let take = [], prev = null, quiet = 0, loud = 0; none.gain.value = 0; src.connect(sp).connect(none).connect(ctx.destination);
+  const done = () => { if (loud >= 5) { const all = new Float32Array(take.length * 4096); take.forEach((a, i) => all.set(a, i * 4096)); let m = .01; for (const v of all) m = Math.max(m, Math.abs(v)); const k = .8 / m; for (let i = 0; i < all.length; i++) all[i] *= k * Math.min(1, i / 600, (all.length - i) / 1500); const b = ctx.createBuffer(1, all.length, ctx.sampleRate); b.copyToChannel(all, 0); list.push(b); if (list.length > 6) list.shift(); } take = []; };
+  sp.onaudioprocess = e => { const ok = allowed(); if (ok !== true) { take = []; prev = null; if (ok === false) list.length = 0; return; } const a = new Float32Array(e.inputBuffer.getChannelData(0)); let m = 0; for (const v of a) m = Math.max(m, Math.abs(v)); if (take.length) { take.push(a); if (m < .045) quiet++; else { quiet = 0; loud++; } if (quiet >= 5 || take.length >= 40) done(); } else if (m > .09) { take = prev ? [prev, a] : [a]; quiet = 0; loud = 1; } prev = a; };
+  return { list, stop() { sp.onaudioprocess = null; try { src.disconnect(); sp.disconnect(); none.disconnect(); } catch { } } };
+}
+export function repeat(b, pos, wall) { const s = ctx.createBufferSource(), lp = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createPanner(); s.buffer = b; s.playbackRate.value = .97; lp.type = 'lowpass'; lp.frequency.value = wall ? 900 : 5200; g.gain.value = 1.25; p.panningModel = 'HRTF'; p.refDistance = 2; p.rolloffFactor = 1.4; p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; s.connect(lp).connect(g).connect(p); p.connect(master); p.connect(wet); s.start(); }

@@ -21,6 +21,9 @@ export const LINES = {
     [9.24, 12, 'Sonra asansör kendiliğinden yukarı çıktı.'], [12.88, 15.88, 'Binada biri kaldı. Yüzünü de sizden almış.']],
   copy: [[0, 1.9, 'Beni yukarıda unuttunuz.'], [3.25, 4.9, 'Bir dahaki sefere doğru sayın.']]
 };
+// The title card: five blows, five letters, and the copy a few steps nearer with each. The music, started at its second `from`, lands on the first and the last blow;
+// the three between are the game's own slam. The strings peak at `off` and the lights die.
+export const CARD = { from: 2, hits: [3.95, 5.6, 7.2, 8.8, 11.4], off: 17.5, len: 21.6 };
 const FOLK = {
   aydin: { body: 0, age: .55, skin: '#d6a27c', weight: .6, hair: 'short3', hairC: '#4f311d', beard: 'moustache', brow: 4, top: 'sweater', topC: '#8c2f2a', low: 'slacks', lowC: '#2b2b2d', shoe: 'loafer', shoeC: '#2b2b2d' },
   korkmaz: { body: 1, age: .4, skin: '#e8bd9c', hair: 'bun', hairC: '#2e1c12', brow: 2, lash: 1, top: 'blouse', topF: 'flower', topC: '#c9b98a', low: 'skirt', lowC: '#34466b', shoe: 'loafer', shoeC: '#5b3a55' },
@@ -29,8 +32,8 @@ const FOLK = {
 };
 export function createFilm(c) {
   const { w3, scene, camera, play, lift, say, front, me, other, renderer, calm } = c, B = w3.ground, S4 = w3.four;
-  const bars = Object.assign(document.createElement('div'), { id: 'bars', hidden: true, innerHTML: '<i></i><i></i><p></p><h2>Hitei</h2>' }); document.body.append(bars); const hint = bars.querySelector('p'), title = bars.querySelector('h2'), black = document.querySelector('#black');
-  let on = null, cast = {}, shots = [], i = -1, t = 0, len = 1, done = null, score = null, amb = null, voice = null, keep = null, dark = 0, tv = 0, F = null;
+  const bars = Object.assign(document.createElement('div'), { id: 'bars', hidden: true, innerHTML: '<i></i><i></i><p></p><svg width="0" height="0"><filter id="rot" x="-10%" y="-20%" width="120%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="3" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter></svg><h2 aria-label="Hitei">' + [...'HİTEİ'].map(x => `<span>${x}</span>`).join('') + '</h2>' }); document.body.append(bars); const hint = bars.querySelector('p'), title = bars.querySelector('h2'), letters = [...title.children], noise = bars.querySelector('feTurbulence'), warp = bars.querySelector('feDisplacementMap'), black = document.querySelector('#black');
+  let on = null, cast = {}, shots = [], i = -1, t = 0, len = 1, done = null, score = null, face = null, amb = null, voice = null, keep = null, dark = 0, tv = 0, F = null;
   const lamps = (list, v) => { for (const l of list) l.set(v); };
   const actor = (n, x, z, yaw, o = {}) => { const a = cast[n]; a.g.visible = true; a.g.position.set(x, 0, z); a.g.rotation.y = yaw; return Object.assign(a, { act: { x, z, yaw, phase: 0, ...o } }); };
   const extra = (n, ch, x, z, yaw, o) => { cast[n] = ch; return actor(n, x, z, yaw, o); };
@@ -56,7 +59,19 @@ export function createFilm(c) {
     { line: 5, pad: 5.2, set() { hall(7, 0); mood(.25); w3.shaft.visible = true; c.door(0, 1); c.shake(1); play('hum', { vol: .35, reverb: false, at: 0, dur: 9 }); actor('kapici', -.5, .95, PI + .2); actor('aydin', .52, 1.05, PI - .25); actor('korkmaz', -.02, 1.3, PI); light(0, 1.9, .2, '#ffe6c4', 1.1); }, frame() { const a = len - 5; if (t > a && !this.said) { this.said = 1; lift('Kabinde dört kişi var.', 'v_4', { chime: false }); } if (t > a + 2.4 && !this.dip) { this.dip = 1; c.cab(.04); play('switch', { vol: .6, reverb: false }); } if (t > a + 2.75 && this.dip === 1) { this.dip = 2; c.cab(.7); extra('kopya', other, .5, 1.68, PI + .12); play('mur1', { vol: .6, reverb: false, at: .2, dur: 1.2, rate: .8 }); } light(0, 1.9, .2, '#ffe6c4', t > a + 2.4 && t < a + 2.75 ? 0 : 1.1); }, end() { this.said = this.dip = 0; c.cab(1); c.shake(0); }, cam: cam(V(.12, 1.62, -.0), V(.02, 1.6, .12), V(.05, 1.42, 1.4), V(.12, 1.45, 1.5), 68) },
     { line: 6, pad: 3.4, set() { hall(7, .55); mood(.12); doors(1, [FLATS[0]]); c.door(1, 1); actor('aydin', -.72, -3.9, .5); extra('kopya', other, .12, -13.05, .05); light(-.4, 1.9, -2.8, '#ffcf98', 1.3); play('corridor', { vol: .5, reverb: false, at: 1, dur: 8 }); }, frame(k) { if (k > .74 && !this.off) { this.off = 1; w3.lamps[0].set(.12); w3.lamps[1].set(.12); play('switch', { vol: .7, rate: .7 }); front.intensity = 0; } }, end() { this.off = 0; }, cam(k) { const a = ease(clamp((k - .32) / .4, 0, 1)); camera.position.lerpVectors(V(.42, 1.58, -1.6), V(.3, 1.52, -6.6), ease(clamp((k - .2) / .8, 0, 1))); camera.lookAt(V(-.68, 1.5, -3.9).lerp(V(.1, 1.3, -13), a)); lens(48); } },
     { line: 7, pad: 1.2, set() { hall(0, 0); B.lamps[2].set(.35); mood(0, .05); gate(0); actor('kor', .06, -10.4, 0); light(-.5, 1.1, -9.3, '#ffb070', .9); play('floor4', { vol: .5, reverb: false, at: 2, dur: 9 }); play('steam', { vol: .12, at: 0, dur: 3 }); }, cam: cam(V(.34, 1.55, -8.5), V(.12, 1.6, -9.35), V(.05, 1.45, -10.4), V(.05, 1.6, -10.4), 44) },
-    { line: 8, pad: 4.6, wait: .5, set() { hall(7, 0); mood(0); w3.setFloor('9'); c.door(1, 1); people().slice(0, 4).forEach((p, k) => extra('oyuncu' + k, p, [0, -.52, .52, 0][k], [.75, 1.2, 1.2, 1.6][k], PI + [0, -.2, .2, 0][k])); light(-.75, 1.95, -.75, '#ffeedb', 1.7); }, frame() { if (t > len - 4.2) c.door(0); if (t > len - 1.9 && !this.off) { this.off = 1; black.style.opacity = 1; title.classList.add('on'); play('slam', { vol: .8, reverb: false }); } }, end() { this.off = 0; }, cam: cam(V(0, 1.45, -3.1), V(0, 1.42, -1.9), V(0, 1.2, .75), V(0, 1.2, .75), 60) }
+    { line: 8, pad: 4.6, wait: .5, set() { hall(7, 0); mood(0); w3.setFloor('9'); c.door(1, 1); people().slice(0, 4).forEach((p, k) => extra('oyuncu' + k, p, [0, -.52, .52, 0][k], [.75, 1.2, 1.2, 1.6][k], PI + [0, -.2, .2, 0][k])); light(-.75, 1.95, -.75, '#ffeedb', 1.7); }, frame() { if (t > len - 4.2) c.door(0); if (t > len - 1.9 && !this.off) { this.off = 1; black.style.opacity = 1; play('slam', { vol: .8, reverb: false }); } }, end() { this.off = 0; }, cam: cam(V(0, 1.45, -3.1), V(0, 1.42, -1.9), V(0, 1.2, .75), V(0, 1.2, .75), 60) },
+    { card: 1, j: 0, set() {
+      hall(7, 0); mood(0, .05); other.as(face, { wrong: true }); extra('kopya', other, 0, -13, 0, { still: 1 }); this.j = 0; black.style.transition = 'none'; black.style.opacity = 1; title.className = 'on'; light(0, 2, -12, '#ffb58a', 0);
+      const old = score; old?.fade(0, .3); setTimeout(() => { try { old?.stop(); } catch { } }, 900); score = play('title', { vol: 1.15, reverb: false, at: CARD.from, dur: 22.9 }); cast.kopya.g.visible = false;
+    }, frame() {
+      const { hits, off } = CARD, j = hits.filter(h => h <= t).length, last = j === hits.length, z = [-13, -9.4, -6.4, -4, -2.3][j - 1];
+      if (j !== this.j) { this.j = j; letters[j - 1]?.classList.add('on'); cast.kopya.g.visible = true; if (j > 1 && !last) play('slam', { vol: .75 + j * .1, rate: .5, reverb: true }); noise.setAttribute('seed', j * 7); const a = cast.kopya; a.act.z = z; a.act.pitch = last ? -.06 : .12 - j * .03; if (last) light(.3, 1.35, z + .75, '#ff7a52', 0); else light(j % 2 ? .5 : -.5, 2.1, z + 1.1, '#ffb58a', 0); }
+      const s = j ? t - hits[j - 1] : 9, flick = !calm() && last && s > .5 && sin(t * 47) * sin(t * 13.7) > .55 ? .45 : 1, v = t > off ? 0 : !j ? .16 * clamp((t - 1) / 2, 0, 1) * (calm() || sin(t * 23) * sin(t * 5.1) < .5 ? 1 : .2) : last ? min(1, s * 14) * flick : Math.exp(-max(0, s - .35) * (calm() ? 1.6 : 2.6));
+      F = v * (last ? 1.5 : 3.4); black.style.opacity = 1 - min(1, v * 1.4); warp.setAttribute('scale', (5 + 46 * Math.exp(-s * 6)).toFixed(1)); this.shake = calm() ? 0 : Math.exp(-s * 5) * .02 + (last && t < off ? ((t - hits[4]) / (off - hits[4])) ** 2 * .006 : 0);
+      title.classList.toggle('dead', t > off); title.style.opacity = t > CARD.len - 1.4 ? max(0, (CARD.len - .3 - t) / 1.1) : !calm() && t > off && sin(t * 31) * sin(t * 7.3) > .72 ? .25 : 1;
+    }, end() { black.style.transition = ''; title.className = ''; title.style.opacity = ''; letters.forEach(l => l.classList.remove('on')); }, cam() {
+      const last = this.j === 5, y = other.eyeY, q = this.shake || 0, a = last ? min(1, (t - CARD.hits[4]) / (CARD.off - CARD.hits[4])) : 0; camera.position.set(sin(t * 61) * q, (last ? y - .02 : 1.5) + sin(t * 53) * q, last ? -1.5 - a * .32 : -.9); camera.lookAt(0, last ? y - .07 : 1.32, last ? -2.3 : -13); lens(last ? 40 : 38);
+    } }
   ];
   const END = [
     { line: 0, pad: 1.7, wait: .8, set() { hall(0, .5); mood(.12); gate(1); people().slice(0, 4).forEach((p, k) => extra('oyuncu' + k, p, 1.2 - k * .85, -3 + (k % 2 ? .28 : -.2) * (k ? 1 : 0), PI / 2, { walk: 1.0, dir: 1, axis: 'x', until: 5.0 - k * .3 })); light(2.2, 2.1, -3, '#bcd6ea', 1.6); }, cam: cam(V(-1.7, 1.55, -2.7), V(-1.1, 1.5, -2.75), V(4, 1.15, -3), V(4, 1.2, -3), 48) },
@@ -68,17 +83,17 @@ export function createFilm(c) {
   const lens = f => { if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } };
   const cut = n => {
     const old = shots[i]; old?.end?.(); amb?.fade?.(0, .3); amb = null; i = n; t = 0; clear(); const s = shots[i]; if (!s) return finish();
-    const L = LINES[s.film || on][s.line], len0 = s.both ? LINES.copy[1][1] : L[1] - L[0]; len = (s.wait || .35) + len0 + s.pad; s.spoken = 0; s.set(); score?.fade(.5, .8);
+    if (s.card) { len = CARD.len; s.spoken = 1; s.set(); return; } const L = LINES[s.film || on][s.line], len0 = s.both ? LINES.copy[1][1] : L[1] - L[0]; len = (s.wait || .35) + len0 + s.pad; s.spoken = 0; s.set(); score?.fade(.5, .8);
   };
   const finish = () => { const f = done; stop(); f?.(); };
   // Puts the building back the way the game left it.
   const stop = () => {
-    if (!on) return; shots[i]?.end?.(); on = null; for (const x of [score, voice, amb]) { x?.fade?.(0, .25); const y = x; setTimeout(() => { try { y?.stop(); } catch { } }, 700); } score = voice = amb = null; clear(); bars.hidden = true; title.classList.remove('on'); document.body.classList.remove('film');
+    if (!on) return; shots[i]?.end?.(); on = null; for (const x of [score, voice, amb]) { x?.fade?.(0, .25); const y = x; setTimeout(() => { try { y?.stop(); } catch { } }, 700); } score = voice = amb = null; clear(); bars.hidden = true; document.body.classList.remove('film');
     for (const n of Object.keys(FOLK).concat('kapici', 'kor')) { const a = cast[n]; if (!a) continue; scene.remove(a.g); for (const p in a.parts) a.parts[p].geometry.dispose(); } cast = {};
     scene.environmentIntensity = keep.env; scene.fog.density = keep.fog; renderer.toneMappingExposure = keep.exposure; camera.fov = 72; camera.updateProjectionMatrix(); camera.rotation.order = 'YXZ'; hall(7, 0); doors(0); gate(0); c.cab(1); c.shake(0); w3.flats.tv.mat.color.set('#111'); S4.jacks.forEach(j => { j.lamp.emissiveIntensity = 0; }); front.intensity = 0; front.color.set('#ffeedb'); document.querySelector('#sub').textContent = ''; for (const p of [me, other]) p.g.position.y = 0;
   };
   const start = (film, { onDone, skip, copy } = {}) => {
-    if (on) stop(); on = film; done = onDone; keep = { env: .035, fog: .055, exposure: renderer.toneMappingExposure }; shots = film === 'story' ? STORY : END; cast = {};
+    if (on) stop(); on = film; done = onDone; face = copy; keep = { env: .035, fog: .055, exposure: renderer.toneMappingExposure }; shots = film === 'story' ? STORY : END; cast = {};
     const need = film === 'story' ? { ...FOLK, kapici: { ...KEEPER, hat: 'cap', age: .8 } } : {}; for (const n in need) { cast[n] = new Character(cleanPerson(need[n])); scene.add(cast[n].g); }
     cast.kor = new Character(cleanPerson(KEEPER)); cast.kor.as(KEEPER, { blind: true }); scene.add(cast.kor.g); if (film === 'story') other.as({ v: 2, ...FOLK.aydin }, { wrong: true }); else other.as(copy, { wrong: true });
     clear(); me.g.visible = other.g.visible = false; bars.hidden = false; hint.textContent = skip || ''; document.body.classList.add('film'); score = play('score', film === 'story' ? { vol: .5, reverb: false } : { vol: .5, reverb: false, at: 35, dur: 39.5 }); black.style.background = ''; cut(0); black.style.transition = 'none'; black.style.opacity = 1; setTimeout(() => { black.style.transition = ''; black.style.opacity = 0; }, 80);
@@ -91,5 +106,5 @@ export function createFilm(c) {
       a.g.position.set(q.x, 0, q.z); a.g.rotation.y = q.yaw; if (q.aim) { /* hands stay down: the board does the talking */ } else a.release(); a.release(); a.headless(false); const mouth = n === 'kopya' ? (s.both && speaking && (t - s.wait < 1.55 || t - s.wait > 3.3) ? .35 + .35 * sin(t * 13) * sin(t * 5) : 0) : q.talk ? max(0, sin(t * 11 + q.x * 9) * sin(t * 3.1 + q.x * 5)) * q.talk : 0; a.update(dt, { phase: q.phase, speed: sp, talk: mouth, pitch: q.pitch || 0 }); if (q.sit) sit(a, q.sit); }
     typeof s.cam === 'function' && s.cam(k); if (t >= len) cut(i + 1);
   };
-  return { start, stop, update, end: finish, get on() { return on; }, get shot() { return i; }, jump(n, at = 0) { cut(n); t = at; }, get len() { return shots.map(s => { const L = LINES[s.film || on]?.[s.line]; return L ? (s.wait || .35) + (s.both ? LINES.copy[1][1] : L[1] - L[0]) + s.pad : 0; }).reduce((a, b) => a + b, 0); } };
+  return { start, stop, update, end: finish, get on() { return on; }, get shot() { return i; }, jump(n, at = 0) { cut(n); t = at; }, get len() { return shots.map(s => { const L = LINES[s.film || on]?.[s.line]; return s.card ? CARD.len : L ? (s.wait || .35) + (s.both ? LINES.copy[1][1] : L[1] - L[0]) + s.pad : 0; }).reduce((a, b) => a + b, 0); } };
 }
