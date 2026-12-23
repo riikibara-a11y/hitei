@@ -30,7 +30,7 @@ composer.addPass(film);
 let ratio = Math.min(devicePixelRatio, 1.5);
 const size = () => { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); composer.setPixelRatio(ratio); composer.setSize(w, h); camera.aspect = w / h; aside(); };
 // In the menu the lift sits right of the panels.
-const aside = () => { const w = innerWidth, h = innerHeight; if (state !== 'menu') camera.clearViewOffset(); else if (w > 860) camera.setViewOffset(w, h, -w * (ui.view === 'person' ? Math.min(.19, 310 / w + .02) : .17), 0, w, h); else camera.setViewOffset(w, h, 0, h * .2, w, h); camera.updateProjectionMatrix(); };
+const aside = () => { const w = innerWidth, h = innerHeight; if (state !== 'menu') camera.clearViewOffset(); else if (w > 860 || (w > 640 && ui.view === 'person')) camera.setViewOffset(w, h, -(ui.view === 'person' ? $('#person').getBoundingClientRect().right / 2 : w * .17), 0, w, h); else camera.setViewOffset(w, h, 0, h * .2, w, h); camera.updateProjectionMatrix(); };
 addEventListener('resize', size);
 // Flashlight
 const cookie = new THREE.CanvasTexture(canvas(256, 256, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); const l = g.createRadialGradient(128, 128, 4, 128, 128, 126); l.addColorStop(0, '#fff'); l.addColorStop(.3, '#d8d2c4'); l.addColorStop(.42, '#8d8778'); l.addColorStop(.5, '#a49d8c'); l.addColorStop(1, '#000'); g.fillStyle = l; g.fillRect(0, 0, 256, 256); }));
@@ -172,7 +172,7 @@ export function tick(dt) {
   if (Math.abs(stamHud - breath) > .003) { stamHud = breath; const b = $('#stam'); b.classList.toggle('on', breath < .985); b.classList.toggle('spent', spent); b.firstElementChild.style.transform = `scaleX(${breath})`; }
 }
 // ---- room sheet
-const room = (() => { let busy = '', bad = ''; const box = $('#room'), mk = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, link = () => { const u = new URL(location.href); u.search = '?oda=' + net.code; u.hash = ''; return u.href; };
+const room = (() => { let busy = '', bad = ''; const box = $('#room'), mk = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, link = () => { const u = new URL(location.protocol === 'file:' ? 'https://riikibara-a11y.github.io/hitei/' : location.href); u.search = '?oda=' + net.code; u.hash = ''; return u.href; };
   const go = async (f, text) => { busy = text; bad = ''; draw(); try { await f(); busy = ''; } catch (e) { busy = ''; bad = e.message; } draw(); };
   const create = code => go(() => net.create(code || undefined), 'Oda kuruluyor'), join = code => code.length === 4 ? go(() => net.join(code), 'Odaya bağlanılıyor') : (bad = 'Oda kodu dört karakter.', draw());
   const mic = async () => { try { if (!net.mic) { await net.openMic(); net.talkTo(P.keys()); } else net.setMuted(!net.muted); bad = ''; } catch { bad = 'Mikrofona izin verilmedi. Oyunu sessiz de oynayabilirsin.'; } draw(); };
