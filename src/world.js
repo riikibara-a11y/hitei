@@ -119,7 +119,7 @@ export function buildWorld(scene, T, rawBox) {
   for (const z of [.74, 1.26]) box(.96, .05, .03, M.brass, 0, 2.38, z, cab).castShadow = false;
   const cabLight = new THREE.PointLight('#ffd596', 5, 7, 1.7); cabLight.position.set(0, 2.2, 1); cabLight.castShadow = true; cabLight.shadow.mapSize.set(512, 512); cabLight.shadow.bias = -.002; cabLight.shadow.normalBias = .03; cabLight.shadow.radius = 4; scene.add(cabLight);
   // Mirror
-  const mirror = new Reflector(new THREE.PlaneGeometry(1.68, 1), { textureWidth: 1024, textureHeight: 610, color: '#6c6f69', multisample: 4 }); mirror.position.set(0, 1.5, 1.985); mirror.rotation.y = Math.PI; scene.add(mirror);
+  const mirror = new Reflector(new THREE.PlaneGeometry(1.68, 1), { textureWidth: 1024, textureHeight: 610, color: '#6c6f69', multisample: 2 }); mirror.position.set(0, 1.5, 1.985); mirror.rotation.y = Math.PI; scene.add(mirror);
   for (const y of [.99, 2.01]) box(1.74, .03, .03, M.brass, 0, y, 1.985, cab);
   const smear = add(new THREE.PlaneGeometry(1.68, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(512, 300, (g, w, h) => { for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(18,14,8,${Math.random() * .3})`; const e = Math.random() < .5 ? Math.random() * 40 : w - Math.random() * 40; g.beginPath(); g.arc(e, Math.random() * h, Math.random() * 9, 0, 7); g.fill(); } }) }), 0, 1.5, 1.98, cab, Math.PI); smear.castShadow = false;
   // Button panel, floor display, capacity plate

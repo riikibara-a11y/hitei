@@ -84,6 +84,8 @@ const shellMaterial = kind => { const m = new THREE.MeshPhysicalMaterial({ rough
 let maskCache; const masks = () => maskCache ||= (() => { const e = H.body, B = H.base, o = new Float32Array(e.pos.length * 2); for (let i = 0; i < e.pos.length; i++) { const j = e.pos[i] * 3, x = B[j], y = B[j + 1], z = B[j + 2]; o[i * 2] = max(REGION.moustache(x, y, z), REGION.chin(x, y, z), REGION.cheeks(x, y, z)); o[i * 2 + 1] = REGION.scalp(x, y, z); } return o; })();
 const lin = h => new THREE.Color(h), Y = new V3(0, 1, 0), DOWN = new V3(0, -1, 0), X = new V3(1, 0, 0), Z = new V3(0, 0, 1);
 const frame = (x, y) => { const z = new V3().crossVectors(x, y).normalize(), xx = new V3().crossVectors(y, z).normalize(); return new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(xx, y.clone().normalize(), z)); };
+// A replaced material goes away a little later: if its shader were dropped before the new one is drawn, the browser would compile it again on every step of a slider.
+const retire = m => setTimeout(() => m.dispose(), 1500);
 export class Character {
   constructor(config, { wrong = false } = {}) {
     this.wrong = wrong; this.g = new THREE.Group(); this.t = Math.random() * 9; this.blink = 2; this.amp = 0; this.air = 0; this.bones = {}; this.parts = {}; this.props = []; this.held = false; this.face = [0, 0, 0, 0];
@@ -93,7 +95,7 @@ export class Character {
     this.set(config);
   }
   part(name, geo, mat, cast = true) {
-    const old = this.parts[name]; if (old) { old.geometry.dispose(); if (!geo) { this.g.remove(old); if (old.material !== this.skinM) old.material.dispose(); delete this.parts[name]; return null; } if (old.material !== mat) old.material.dispose(); old.geometry = geo; old.material = mat; old.morphTargetInfluences = geo.morphAttributes.position ? [0, 0, 0, 0] : undefined; return old; }
+    const old = this.parts[name]; if (old) { old.geometry.dispose(); if (!geo) { this.g.remove(old); if (old.material !== this.skinM) retire(old.material); delete this.parts[name]; return null; } if (old.material !== mat) retire(old.material); old.geometry = geo; old.material = mat; old.morphTargetInfluences = geo.morphAttributes.position ? [0, 0, 0, 0] : undefined; return old; }
     if (!geo) return null; const m = new THREE.SkinnedMesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; m.bind(this.skel, new THREE.Matrix4()); if (geo.morphAttributes.position) m.morphTargetInfluences = [0, 0, 0, 0]; this.g.add(m); this.parts[name] = m; return m;
   }
   set(config) {
