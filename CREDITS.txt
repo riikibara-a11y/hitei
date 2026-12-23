@@ -8,4 +8,4 @@ Hair "long01" by o4saken, adapted by punkduck. The asset file states CC BY 4.0
   Source: www.makehumancommunity.org/node/1471
 Voices and sound effects: made with ElevenLabs (elevenlabs.io).
 Wall, floor and object textures: made with Google Flow.
-Code: three.js (MIT), Rapier (Apache 2.0), PeerJS (MIT). Typeface: PT Sans by ParaType (OFL 1.1).
+Code: three.js (MIT), Rapier (Apache 2.0), PeerJS (MIT). Typefaces: Archivo by Omnibus-Type, PT Sans by ParaType (both OFL 1.1).
