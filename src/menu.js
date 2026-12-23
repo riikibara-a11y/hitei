@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OPTIONS, COLORS, BLANK, FACES, loadPerson, savePerson, randomPerson, cleanPerson } from './character.js';
 import { H } from './human.js';
 const $ = s => document.querySelector(s), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; }, clamp = THREE.MathUtils.clamp;
-const KEY = 'fazlayuk.ayar'; export const settings = { vol: .9, mouse: 1, light: 1.05, sway: 1, calm: false }; try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY))); } catch { }
+const KEY = 'fazlayuk.ayar'; export const settings = { vol: .9, mouse: 1, light: 1.05, sway: 1, calm: false, low: false }; try { Object.assign(settings, JSON.parse(localStorage.getItem(KEY))); } catch { }
 export const ui = { view: 'bells', tab: 'Kişi', sub: {}, person: loadPerson() };
 // Each tab is a list of sections: [title, camera view, ...controls]. s = slider from -1 to 1 stored in person.m, r = 0..1 on the person itself.
 const s = (k, label, ends) => ['s', k, label, ends], r = (k, label, ends) => ['r', k, label, ends], pics = (k, sheet, label) => ['pics', k, sheet || k, label], col = (k, label, pal = 'cloth') => ['color', k, label, pal];

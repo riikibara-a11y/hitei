@@ -1,4 +1,4 @@
-const files = ['hum', 'corridor', 'door', 'steps', 'fuse', 'knock', 'ding', 'voice', 'jump1', 'jump2', 'mur1', 'mur2', 'pound', 'scare', 'ring', 'line', 'break', 'floor4', 'voice4'];
+const files = ['hum', 'corridor', 'door', 'steps', 'fuse', 'knock', 'ding', 'voice', 'jump1', 'jump2', 'mur1', 'mur2', 'pound', 'scare', 'ring', 'line', 'break', 'floor4', 'voice4', 'catch'];
 let ctx, master, wet; const buf = {}; let steps = [];
 export const missingSounds = [];
 const synth = (sec, fn) => { const b = ctx.createBuffer(1, sec * ctx.sampleRate | 0, ctx.sampleRate), d = b.getChannelData(0); let lp = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; lp += (w - lp) * .04; d[i] = fn(i / ctx.sampleRate, w, lp); } return b; };
@@ -22,6 +22,8 @@ const made = {
   water: () => synth(4, (t, w, l) => (w * .13 + l * .5) * (.75 + .25 * S(T * 1.75 * t)) + (S(T * 5.25 * t) > .97 ? S(T * 820 * t) * .1 : 0)),
   tv: () => synth(3, (t, w, l) => w * .34 + S(T * 50 * t) * .06 + (S(T * .667 * t) > .5 ? S(T * 1000 * t) * .05 : 0)),
   ring: () => synth(4, t => t < 1.6 ? (S(T * 1180 * t) + S(T * 1490 * t) * .8 + S(T * 2710 * t) * .35) * (.35 + .65 * Math.abs(S(T * 11 * t))) * .3 * Math.min(1, (1.6 - t) * 9) : 0),
+  steam: () => synth(3, (t, w, l) => (w * .42 - l * 1.1) * (.86 + .14 * S(T * 2.3 * t)) * Math.min(1, t * 30)),
+  keys: () => synth(.5, (t, w) => [0, .05, .11, .2, .26].reduce((a, s, i) => { const p = t - s; return p < 0 ? a : a + (S(T * (3100 + i * 730) * p) + S(T * (5230 + i * 410) * p) * .6 + w * .2) * E(-p * 34) * .16; }, 0)),
   heart: () => synth(.5, t => (S(T * 52 * t) * E(-t * 16) + (t > .19 ? S(T * 44 * t) * E(-(t - .19) * 19) * .8 : 0)) * 1.1),
   pant: () => synth(.75, (t, w, l) => (w * .16 + l * .5) * ((t < .3 ? S(Math.PI * t / .3) ** 2 * .55 : 0) + (t > .34 ? S(Math.PI * (t - .34) / .41) ** 2 : 0))),
   breath: () => synth(2.4, (t, w, l) => (w * .1 + l * .7) * (S(Math.PI * Math.min(1, t / 1)) ** 2 * (t < 1 ? 1 : 0) + S(Math.PI * Math.max(0, (t - 1.15) / 1.25)) ** 2 * 1.25) * (1 + .7 * S(T * 27 * t))),
@@ -29,6 +31,7 @@ const made = {
   ding: () => synth(2, t => (S(T * 1040 * t) + S(T * 1571 * t) * .4) * E(-t * 3) * .4)
 };
 const slice = (b, a, z) => { const s = Math.max(0, a * b.sampleRate | 0), n = Math.min(b.length - s, (z - a) * b.sampleRate | 0), o = ctx.createBuffer(1, n, b.sampleRate), d = o.getChannelData(0); d.set(b.getChannelData(0).subarray(s, s + n)); for (let i = 0; i < 400 && i < n; i++) d[n - 1 - i] *= i / 400; return o; };
+const mix = (sec, parts) => { const o = ctx.createBuffer(1, sec * ctx.sampleRate | 0, ctx.sampleRate), d = o.getChannelData(0); for (const [b, at, rate, vol] of parts) { if (!b) continue; const q = b.getChannelData(0), s = at * ctx.sampleRate | 0; for (let i = 0; s + i < d.length; i++) { const x = i * rate, k = x | 0; if (k + 1 >= q.length) break; d[s + i] += (q[k] + (q[k + 1] - q[k]) * (x - k)) * vol; } } for (let i = 0; i < 2000; i++) d[d.length - 1 - i] *= i / 2000; return o; };
 // The loudest moment of a recording, with a fade at the end, brought to an even level.
 const hit = (b, sec, level) => { const d = b.getChannelData(0); let at = 0, top = 0; for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > top) { top = Math.abs(d[i]); at = i; } const s = Math.max(0, at - b.sampleRate * .03 | 0), n = Math.min(d.length - s, sec * b.sampleRate | 0), o = ctx.createBuffer(1, n, b.sampleRate), q = o.getChannelData(0); for (let i = 0; i < n; i++) q[i] = d[s + i] / (top || 1) * level * Math.min(1, i / 200) * Math.min(1, (n - i) / n * 2.5); return o; };
 const findSteps = b => { const d = b.getChannelData(0), w = b.sampleRate / 100 | 0, env = []; for (let i = 0; i + w < d.length; i += w) { let m = 0; for (let j = 0; j < w; j++) m = Math.max(m, Math.abs(d[i + j])); env.push(m); } const top = Math.max(...env), out = []; let last = -99; env.forEach((v, i) => { if (v > top * .35 && i - last > 40) { out.push(slice(b, i / 100 - .02, i / 100 + .38)); last = i; } }); return out; };
@@ -51,6 +54,9 @@ export async function initAudio() {
   // Door sounds come from the recorded hits, not from oscillators: a shut door is a soft thump, a slam is the frame breaking.
   if (!missingSounds.includes('pound')) { buf.shut = hit(buf.pound, .5, .8); buf.rattle = hit(buf.knock, .7, 1); }
   if (!missingSounds.includes('break')) { buf.slam = hit(buf.break, 1.6, 1); buf.creak = hit(buf.fuse, .35, .45); }
+  // Until their own recordings arrive, the ground floor borrows from the others, slowed down and layered.
+  buf.floor0 ||= buf.floor4; buf.oldman ||= mix(4, [[buf.mur1, 0, .74, .9]]); buf.gate ||= mix(3.2, [[buf.pound, 0, .6, .8], [buf.creak, .7, .5, 1], [buf.break, 1.1, .6, .9]]); buf.valve ||= mix(1.3, [0, .22, .43, .66, .9].map((t, i) => [buf.creak, t, .7 + i * .05, .8]));
+  buf.catch ||= buf.scare;
   for (const k in made) if (!buf[k]) buf[k] = made[k](); steps = findSteps(buf.steps); if (buf.voice) splitVoice(buf.voice, LINES); if (buf.voice4) splitVoice(buf.voice4, LINES4);
 }
 // The lift's own loudspeaker: a small, tired cone in a steel box, somewhere in the cabin.
@@ -86,6 +92,7 @@ export function play(name, { vol = 1, pos, loop = false, rate = 1, reverb = true
 export const setReverb = v => wet && wet.gain.setTargetAtTime(v, ctx.currentTime, .3);
 export function listen(p, f) { const l = ctx?.listener; if (!l?.positionX) return; l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z; l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; }
 
+export const levelOf = stream => { const an = ctx.createAnalyser(), d = new Float32Array(256); an.fftSize = 256; ctx.createMediaStreamSource(stream).connect(an); return () => { an.getFloatTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x)); return Math.min(1, m * 5); }; };
 // Friends' voices: from their mouths, thinner through walls. Returns a mover.
 export function voiceFrom(stream) {
   const el = new Audio(); el.muted = true; el.srcObject = stream; el.play().catch(() => { }); const src = ctx.createMediaStreamSource(stream), lp = ctx.createBiquadFilter(), p = ctx.createPanner(), g = ctx.createGain(), an = ctx.createAnalyser(); an.fftSize = 256; const d = new Float32Array(256); lp.type = 'lowpass'; lp.frequency.value = 9000; p.panningModel = 'HRTF'; p.refDistance = 2; p.rolloffFactor = 1.5; g.gain.value = 1.6; src.connect(lp).connect(g).connect(p); src.connect(an); p.connect(master); p.connect(wet); let near = true;

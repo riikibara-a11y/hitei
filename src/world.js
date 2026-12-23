@@ -4,11 +4,12 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { canvasTex, canvas } from './textures.js';
 import { buildFlats, FLATS } from './flats.js';
 import { buildFour } from './four.js';
+import { buildGround } from './ground.js';
 export const H = 2.8, W = 1.2, END = -20, BRANCH = -17.6, ALC = 4.2, NEWZ = -6.5;
 
 export function buildWorld(scene, T, rawBox) {
   // Each floor has its own group and colliders; the lift belongs to all of them.
-  const root = scene, halls = { 7: new THREE.Group(), 4: new THREE.Group() }, cols = { 7: [], 4: [] }; let bag = cols[7]; const addBox = (...a) => { const c = rawBox(...a); bag?.push(c); return c; }; root.add(halls[7], halls[4]); scene = halls[7];
+  const root = scene, halls = { 7: new THREE.Group(), 4: new THREE.Group(), 0: new THREE.Group() }, cols = { 7: [], 4: [], 0: [] }; let bag = cols[7]; const addBox = (...a) => { const c = rawBox(...a); bag?.push(c); return c; }; root.add(halls[7], halls[4], halls[0]); scene = halls[7];
   const std = o => new THREE.MeshStandardMaterial(o), V = THREE.Vector2;
   const gloss = new THREE.CanvasTexture(canvas(4, 64, (g, w, h) => { g.fillStyle = 'rgb(0,225,0)'; g.fillRect(0, 0, w, h); g.fillStyle = 'rgb(0,95,0)'; g.fillRect(0, h / 2, w, h / 2); })); gloss.wrapS = THREE.RepeatWrapping;
   const M = {
@@ -103,7 +104,7 @@ export function buildWorld(scene, T, rawBox) {
   for (const x of [-.12, .05, .16]) { const c = add(new THREE.CylinderGeometry(.012, .012, H - 1.86, 8), M.dark, x, .41 + (H - 1.86) / 2, 0, fuse); c.castShadow = false; }
   // Ceiling lamps
   const lamps = [[0, -3], [0, -8], [0, -13], [0, -18.6], [3, -18.8]].map(([x, z]) => { const m = std({ color: '#d8ceb0', emissive: '#ffcf87', emissiveIntensity: 0, roughness: .4 }); const d = add(new THREE.SphereGeometry(.15, 24, 10, 0, 7, P, P), m, x, H - .03, z); d.castShadow = false; add(new THREE.CylinderGeometry(.17, .17, .03, 24), M.brass, x, H - .015, z).castShadow = false; const l = new THREE.PointLight('#ffc27a', 0, 8.5, 1.7); l.position.set(x, H - .38, z); scene.add(l); return { m, l, set(v) { m.emissiveIntensity = v * 1.5; l.intensity = v * 2.7; } }; });
-  scene = halls[4]; bag = cols[4]; const four = buildFour({ hall: halls[4], T, M, std, add, box, rbox, addBox }); scene = root; bag = null; for (const c of cols[4]) c.setEnabled(false);
+  scene = halls[4]; bag = cols[4]; const four = buildFour({ hall: halls[4], T, M, std, add, box, rbox, addBox }); scene = halls[0]; bag = cols[0]; const ground = buildGround({ hall: halls[0], T, M, std, add, box, rbox, addBox }); scene = root; bag = null; for (const c of [...cols[4], ...cols[0]]) c.setEnabled(false);
   // Elevator cabin
   const cab = new THREE.Group(); scene.add(cab);
   const panel = (w, h, x, y, z, ry) => { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.4 + x * .3 + z * .4, (y - h / 2 + uv.getY(i) * h) / 2.4); return add(g, M.wood, x, y, z, cab, ry); };
@@ -138,8 +139,8 @@ export function buildWorld(scene, T, rawBox) {
   const doorCol = addBox(0, 1.05, -.1, .56, 1.05, .04);
   const shaftT = canvasTex(64, 512, (g, w, h) => { g.fillStyle = '#0c0a08'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a241b'; for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 2); const l = g.createLinearGradient(0, 380, 0, 500); l.addColorStop(0, '#0000'); l.addColorStop(.5, '#8a6a3a'); l.addColorStop(1, '#0000'); g.fillStyle = l; g.fillRect(0, 380, w, 120); });
   const shaft = add(new THREE.PlaneGeometry(1.1, 2.1), new THREE.MeshBasicMaterial({ map: shaftT }), 0, 1.05, -.2, cab); shaft.castShadow = false;
-  const use = n => { for (const k of [7, 4]) { halls[k].visible = +k === n; for (const c of cols[k]) c.setEnabled(+k === n); } }; halls[4].visible = false;
-  return { four, use, halls, hides, fuses, otomat, flats, doors, lamps, cabLight, cabGlow, leaves, doorCol, shaft, shaftT, setFloor, btns, lever, led, extra, painting, mirror, cab,
+  const use = n => { for (const k of [7, 4, 0]) { halls[k].visible = +k === n; for (const c of cols[k]) c.setEnabled(+k === n); } }; halls[4].visible = halls[0].visible = false;
+  return { four, ground, use, halls, hides, fuses, otomat, flats, doors, lamps, cabLight, cabGlow, leaves, doorCol, shaft, shaftT, setFloor, btns, lever, led, extra, painting, mirror, cab,
     fusePos: new THREE.Vector3(ALC - .1, 1.4, (BRANCH + END) / 2), panelPos: new THREE.Vector3(.97, 1.3, .42), extraPos: new THREE.Vector3(-W, 1.3, NEWZ), speakerPos: new THREE.Vector3(.98, 1.98, .42),
     setDoors(o) { leaves.forEach((l, i) => l.position.x = (i ? 1 : -1) * (.275 + o * .53)); doorCol.setEnabled(o < .8); } };
 }
