@@ -7,8 +7,8 @@
 <link rel="preload" href="./char/human.dat" as="fetch" crossorigin>
 <meta name="description" content="Tarayıcıda dört kişiye kadar oynanan korku oyunu. Asansör kabinde kaç kişi olduğunu söyler, siz de sayın.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23120807'/%3E%3Cpath d='M10 7v18M22 7v18M10 16h12' stroke='%23ff4a2a' stroke-width='4'/%3E%3C/svg%3E">
-  <script type="module" crossorigin src="./assets/index-DfP0ES43.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CJ76c1b-.css">
+  <script type="module" crossorigin src="./assets/index-8AissBuH.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CrL0grNm.css">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -21,6 +21,7 @@
 </div>
 <p id="sub" aria-live="polite"></p>
 <div id="black"></div>
+<button id="gate" disabled><span>Yükleniyor</span><small>Kulaklık tak, ışığı kapat</small></button>
 <main id="menu">
   <section id="bells">
     <i></i><i></i><i></i><i></i>
@@ -50,6 +51,7 @@
       <div class="row"><label for="sway">Yürürken baş sallanması</label><input type="range" id="sway" min="0" max="1.5" step=".05"></div>
       <div class="row"><label class="check"><input type="checkbox" id="calm">Işık titremelerini azalt</label></div>
       <div class="row"><label class="check"><input type="checkbox" id="low">Düşük grafik (oyun takılıyorsa)</label></div>
+      <div class="row"><label class="check"><input type="checkbox" id="echo">Kopya söylediklerimi tekrarlayabilsin</label></div>
     </div>
     <footer><button class="btn main" data-go="bells">Tamam</button></footer>
   </section>
