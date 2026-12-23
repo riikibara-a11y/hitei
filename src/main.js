@@ -44,7 +44,7 @@ const aimT = new THREE.Vector3(), handF = new THREE.Vector3(), up = new THREE.Ve
 const V3 = THREE.Vector3; let world, body, col, kcc, w3, state = 'menu', time = 0, torchOn = false, doorT = 0, doorGoal = 0, cabV = 1, shaking = 0, glitch = 0, humS, corS;
 let me, other, phase = 0, run = 0, spin = 0, turn = 0, haunt = 11, two = false, amp = 0, holdY = -.3, beam = 1, menuZ = -1.95, menuY = 1.32, aimY = 1.2;
 const vel = new V3(), keys = {}, look = { x: Math.PI, y: 0 }, fwd = new V3(), tmp = new V3(), tdir = new V3(0, 0, -1);
-let result = null, grabT = null, wantJump = 0, air = 0, grounded = true, thud = 0, dipY = 0, game, games = {}, level = 7, breath = 1, spent = false, rest = 0, puff = 0, stamHud = 1, reach, sight, fov = 72, guest = false, sneak = false, duck = 0, myVoice = null;
+let result = null, grabT = null, wantJump = 0, air = 0, grounded = true, thud = 0, dipY = 0, game, games = {}, level = 7, breath = 1, spent = false, rest = 0, puff = 0, puffs = 0, stamHud = 1, reach, sight, fov = 72, guest = false, sneak = false, duck = 0, myVoice = null;
 const timers = []; const after = (s, f) => timers.push({ at: time + s, f });
 const say = (text, hold = 2.8) => { $('#sub').textContent = text; after(hold, () => { if ($('#sub').textContent === text) $('#sub').textContent = ''; }); };
 const lift = (text, clip, o) => { const p = announce(clip, w3.speakerPos, o); after(p?.delay || 0, () => say(text, Math.max((p?.duration || 0) + .7, 2.4))); };
@@ -133,7 +133,8 @@ function move(dt) {
   vel.x += (tx - vel.x) * k; vel.z += (tz - vel.z) * k; wantJump -= dt; if (sprint) sneak = false; duck += ((sneak ? 1 : 0) - duck) * (1 - Math.exp(-dt * 9));
   // Breath: about 7 s of running. It comes back after a short pause, faster when standing still. Running dry means no running until it is 40% back.
   if (sprint && run > .3) { breath -= dt / 7; rest = .9; } else { rest -= dt; if (rest <= 0) breath += dt / (amp < .2 ? 6 : 10.5); } if (breath <= 0 && !spent) { spent = true; rest = 1.4; } breath = Math.min(1, Math.max(0, breath)); if (spent && breath > .4) spent = false;
-  puff -= dt; if (breath < .55 && puff <= 0) { const w = 1 - breath / .55; play('pant', { vol: .16 + w * .5, rate: .95 + w * .12, reverb: false }); puff = 1.55 - w * .75; }
+  // Heard only near the end of the breath, softly, and at most three times per run: the bar on screen says the rest.
+  puff -= dt; if (breath > .6) puffs = 0; if (breath < .3 && puff <= 0 && puffs < 3) { const w = 1 - breath / .3; play('pant', { vol: .1 + w * .14, rate: .92 + Math.random() * .1, reverb: false }); puffs++; puff = 1.7; }
   if (wantJump > 0 && grounded && !spent) { breath = Math.max(0, breath - .16); rest = .9; vel.y = 3.25; grounded = false; wantJump = 0; air = 0; dipY = -.03; play(Math.random() < .5 ? 'jump1' : 'jump2', { vol: .5, rate: .95 + Math.random() * .1, reverb: false }); } vel.y = Math.max(vel.y - 12 * dt, -6); if (vel.y > 0) kcc.disableSnapToGround(); else kcc.enableSnapToGround(.2);
   kcc.computeColliderMovement(col, { x: vel.x * dt, y: vel.y * dt, z: vel.z * dt }); const m = kcc.computedMovement(); const g0 = grounded; grounded = vel.y <= 0 && kcc.computedGrounded(); if (vel.y > 0 && m.y < vel.y * dt * .5) vel.y = 0; if (grounded) { if (!g0 && air > .25) { thud = .3; dipY = -.09; play('step', { vol: .8, rate: .74 }); after(.045, () => play('step', { vol: .5, rate: .82 })); } vel.y = 0; air = 0; } else air += dt; thud -= dt; dipY *= Math.exp(-dt * 9);
   const p = body.translation(); body.setNextKinematicTranslation({ x: p.x + m.x, y: p.y + m.y, z: p.z + m.z }); world.step();
